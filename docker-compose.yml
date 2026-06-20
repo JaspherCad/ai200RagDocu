@@ -1,0 +1,32 @@
+version: '3.8'
+
+
+services:
+  azurite-rag:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    container_name: rag-azurite
+    ports:
+      - "10000:10000" # Blob service
+      - "10001:10001" # Queue service
+      - "10002:10002" # Table service
+    command: azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0
+    volumes:
+      - azurite_data:/data
+    restart: always
+
+  postgres-rag:
+    image: pgvector/pgvector:pg16
+    container_name: rag-postgres
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: ragdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+    restart: always
+
+volumes:
+  azurite_data:
+  # Removed pg_vector_data since we are using a local directory now

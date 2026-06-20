@@ -1,0 +1,16 @@
+# Databases
+postgres_data/
+
+# .NET / C# build folders
+**/bin/
+**/obj/
+
+# Node / Frontend
+**/node_modules/
+**/dist/
+**/build/
+
+# IDE & OS files
+.vscode/
+.idea/
+*.user
