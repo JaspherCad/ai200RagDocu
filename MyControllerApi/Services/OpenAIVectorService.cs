@@ -1,5 +1,7 @@
 using OpenAI;
+using OpenAI.Audio;
 using OpenAI.Embeddings;
+using OpenAI.Images;
 using Pgvector;
 namespace MyControllerApi.Services;
 
@@ -13,6 +15,10 @@ public class OpenAIVectorService : IOpenAIVectorService
 {
     private readonly OpenAIClient _openAIClient;
     private readonly EmbeddingClient _embeddingClient;
+    private readonly ImageClient _imageClient;
+    private readonly AudioClient _audioClient;
+
+
 
     //CALLED ONCE BECAUSE THIS IS A SINGLETON SERVICE, so the constructor is called only once when the application starts.
     public OpenAIVectorService(OpenAIClient openAIClient, string configuredModel, string test)
@@ -22,6 +28,8 @@ public class OpenAIVectorService : IOpenAIVectorService
         //EmbeddingClient --> GenerateEmbeddingAsync(string text) --> returns OpenAIEmbedding 
 
         _embeddingClient = _openAIClient.GetEmbeddingClient(configuredModel);
+        _imageClient = _openAIClient.GetImageClient("asd");
+        _audioClient = _openAIClient.GetAudioClient("asd");
     }
 
 

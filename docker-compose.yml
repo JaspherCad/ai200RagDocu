@@ -9,6 +9,9 @@ services:
       - "10000:10000" # Blob service
       - "10001:10001" # Queue service
       - "10002:10002" # Table service
+    # command that allows the internal services to be accessible from outside the container
+    # because remember, "rag-azurite" is the container BUT inside the container, the services are running on localhost (SPECIAL CASE ITO WHERE CONTAINER HAS SERVICES INSIDE UNLIKE OUR DOCKER IMAGE BACKEND FRONTNED WHERE ONLY 1 port is ENOUGH! )
+    # EACH with their own ports. So we need to bind them to 0.0.0.0 to allow external access.
     command: azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0
     volumes:
       - azurite_data:/data

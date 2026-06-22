@@ -45,13 +45,11 @@ builder.Services.AddScoped<IBlobStorageService>(op =>
 # region  OpenAI setup
 //personal note: to get D.I technique, remember reigster it once in Program.cs, then inject it in the constructor of the class where you want to use it.
 
-// 1. Register the infrastructure client as a Singleton
-builder.Services.AddSingleton(new OpenAIClient(new ApiKeyCredential("your-api-key")));
+var openAiClient = new OpenAIClient(new ApiKeyCredential("your-api-key"));
+builder.Services.AddSingleton(openAiClient);
 
-// 2. Read the model name dynamically from configuration
 string configuredModel = builder.Configuration["OpenAI:EmbeddingModel"] ?? "text-embedding-3-small";
 
-// 3. Register your service, pulling OpenAIClient out of the DI container cleanly
 builder.Services.AddSingleton<IOpenAIVectorService>(op =>
 {
     var openAiClient = op.GetRequiredService<OpenAIClient>();

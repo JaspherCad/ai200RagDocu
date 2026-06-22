@@ -7,46 +7,47 @@ using Pgvector;
 using Pgvector.EntityFrameworkCore;
 namespace MyControllerApi.Services;
 
-public interface IRagService {
+public interface IRagService
+{
     Task<string> GetAnswerAsync(string userQuestion);
 }
 
-public class RagService : IRagService {
+public class RagService : IRagService
+{
     private readonly AppDbContext _dbContext;
     private readonly IOpenAIVectorService _vectorService;
     private readonly OpenAIClient _openAIClient;
 
-    public RagService(AppDbContext dbContext, IOpenAIVectorService vectorService, OpenAIClient openAIClient) {
+    public RagService(AppDbContext dbContext, IOpenAIVectorService vectorService, OpenAIClient openAIClient)
+    {
         _dbContext = dbContext;
         _vectorService = vectorService;
         _openAIClient = openAIClient;
     }
 
-    public async Task<string> GetAnswerAsync(string userQuestion) {
-        // 1. Vectorize the user's question (returns Pgvector.Vector)
+    public async Task<string> GetAnswerAsync(string userQuestion)
+    {
+        //Vectorize the user's question (returns Pgvector.Vector)
         Vector questionVector = await _vectorService.TurnStringToVector(userQuestion);
 
-        // 2. Retrieve relevant chunks from Postgres using EF Core + pgvector
-        string context = await RetrieveContextAsync(questionVector);
-
-        // 3. Generate final answer using OpenAI Chat
-        return await GenerateChatResponseAsync(userQuestion, context);
-    }
-
-    private async Task<string> RetrieveContextAsync(Vector vector) {
-        // L2Distance() is provided by Pgvector.EntityFrameworkCore!
-        // It calculates the Euclidean distance and orders by the closest matches.
+        //Retrieve relevant chunks from Postgres using EF Core + pgvector
         var chunks = await _dbContext.DocumentChunks
-            .OrderBy(c => c.Embedding.L2Distance(vector))
+            .OrderBy(c => c.Embedding.L2Distance(questionVector))
             .Take(3)
             .Select(c => c.Content)
             .ToListAsync();
 
-        return string.Join("\n---\n", chunks);
+        string context = string.Join("\n---\n", chunks);
+
+        // Generate final answer using OpenAI Chat
+        return await GenerateChatResponseAsync(userQuestion, context);
     }
 
-    private async Task<string> GenerateChatResponseAsync(string question, string context) {
-        ChatClient chatClient = _openAIClient.GetChatClient("gpt-4o-mini"); 
+
+
+    private async Task<string> GenerateChatResponseAsync(string question, string context)
+    {
+        ChatClient chatClient = _openAIClient.GetChatClient("gpt-4o-mini");
 
         string systemPrompt = $"You are a helpful assistant. Use the following context to answer the user's question. If the answer is not in the context, say you don't know.\n\nContext:\n{context}";
 

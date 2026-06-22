@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using MyControllerApi.Services;
-
 namespace MyControllerApi.Controllers;
 
 [ApiController]
@@ -16,7 +15,9 @@ public class DocumentsController : ControllerBase {
     public async Task<IActionResult> UploadDocument(IFormFile file) {
         if (file == null || file.Length == 0) return BadRequest("File is empty.");
 
-        using var stream = file.OpenReadStream();
+        //we open our pipe to azure's pipe
+        Stream stream = file.OpenReadStream();
+
         string uri = await _blobStorageService.UploadDocumentAsync(stream, file.FileName);
 
         return Ok(new { 
