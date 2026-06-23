@@ -54,7 +54,7 @@ builder.Services.AddSingleton<IOpenAIVectorService>(op =>
 {
     var openAiClient = op.GetRequiredService<OpenAIClient>();
 
-    return new OpenAIVectorService(openAiClient, configuredModel, "test");
+    return new OpenAIVectorService(openAiClient, builder.Configuration);
 });
 #endregion
 

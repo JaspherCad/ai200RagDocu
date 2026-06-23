@@ -9,7 +9,7 @@ namespace MyControllerApi.Services;
 
 public interface IRagService
 {
-    Task<string> GetAnswerAsync(string userQuestion);
+    Task<string> GetAnswerAsync(string userQuestion, int documentId);
 }
 
 public class RagService : IRagService
@@ -25,18 +25,20 @@ public class RagService : IRagService
         _openAIClient = openAIClient;
     }
 
-    public async Task<string> GetAnswerAsync(string userQuestion)
+    public async Task<string> GetAnswerAsync(string userQuestion, int documentId)
     {
         //Vectorize the user's question (returns Pgvector.Vector)
         Vector questionVector = await _vectorService.TurnStringToVector(userQuestion);
 
         //Retrieve relevant chunks from Postgres using EF Core + pgvector
         var chunks = await _dbContext.DocumentChunks
-            .OrderBy(c => c.Embedding.L2Distance(questionVector))
+            .Where(c => c.Document.Status == DocumentStatus.Completed 
+                     && c.DocumentId == documentId 
+                     && c.Embedding != null) 
+            .OrderBy(c => c.Embedding!.L2Distance(questionVector)) 
             .Take(3)
             .Select(c => c.Content)
             .ToListAsync();
-
         string context = string.Join("\n---\n", chunks);
 
         // Generate final answer using OpenAI Chat

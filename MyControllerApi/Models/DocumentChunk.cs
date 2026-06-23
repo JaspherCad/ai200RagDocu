@@ -11,5 +11,10 @@ public class DocumentChunk
 
     public string Content { get; set; } = string.Empty;
 
+    public int DocumentId { get; set; }
+    public Document Document { get; set; } = null!;
+
+
+    [Column(TypeName = "vector(1536)")]
     public Vector? Embedding { get; set; }
 }

@@ -1,5 +1,6 @@
 using MyControllerApi.Models;
 using Microsoft.EntityFrameworkCore;
+using Pgvector;
 
 namespace MyControllerApi.Data;
 
@@ -10,6 +11,7 @@ public class AppDbContext : DbContext
 
 
     public DbSet<DocumentChunk> DocumentChunks  { get; set; }
+    public DbSet<Document> Documents { get; set; } 
 
 
 
@@ -25,6 +27,12 @@ public class AppDbContext : DbContext
             entity.Property(e => e.Embedding)
                   .HasColumnType("vector(1536)");
         });
+
+        modelBuilder.Entity<Document>()
+            .HasMany(d => d.Chunks)
+            .WithOne()
+            .HasForeignKey(c => c.DocumentId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         
     }
